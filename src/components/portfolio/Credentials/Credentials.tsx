@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 
 import { ArrowRight, Close, ExternalLink, DocIcon } from "../Icons";
@@ -16,6 +16,7 @@ type Cred = {
   date?: string;
   gpa?: string;
   skills?: string;
+  description?: string;
   href?: string;
   meta?: string;
   projectOrigin?: string;
@@ -161,15 +162,62 @@ const certs: Cred[] = [
 
 const honors: Cred[] = [
   {
+    title: "Zignasa 2K25 — Vibe Coding Domain",
+    org: "Department of CSE, MLR Institute of Technology (MLRIT), Hyderabad",
+    logo: "/projects/btechlogo.png",
+    width: 397,
+    height: 127,
+    meta: "Certificate of Participation",
+    date: "November 28–29, 2025",
+    description:
+      "Certificate of Participation recognizing active participation in the Vibe Coding domain at Zignasa 2K25, organised by the Department of Computer Science and Engineering, MLR Institute of Technology, Hyderabad. Awarded to Vuppula Sravan Sai. Signatories: Dr. Ajmeera Kiran (HOD CSE, MLRIT) and Dr. K Srinivas Rao (Principal, MLRIT).",
+    file: "/credentials/Zignasa_2025_Vibe_Coding.pdf",
+    fileType: "pdf",
+  },
+  {
     title: "National Level Cinema Hackathon Delegate & Presenter",
     org: "FISAT, Kerala · in coordination with Pauly Jr. Pictures",
     logo: "/credentials/fisat-transparent.png",
     width: 737,
     height: 309,
+    date: "October 4–6, 2025",
     skills:
       "Pitch-presented and modeled Shotweave, leading multi-disciplinary software squads under strict hackathon timeline constraints.",
     projectOrigin: "Shotweave project origin",
     file: "/credentials/cinehack.pdf",
+    fileType: "pdf",
+  },
+  {
+    title: "Zignasa 2K24 National Hackathon — MERN Full Stack",
+    org: "Department of CSE, MLRIT (in association with Brainovision Solutions India Pvt. Ltd.)",
+    logo: "/projects/btechlogo.png",
+    width: 397,
+    height: 127,
+    meta: "Certificate of Participation · Team ALPHA STARZ",
+    date: "December 5–6, 2024",
+    description:
+      "Certificate of Participation as part of Team ALPHA STARZ on the MERN Full Stack track at the Zignasa 2K24 National Hackathon, organized by the Department of Computer Science & Engineering, MLRIT, in association with Brainovision Solutions India Pvt. Ltd. Awarded to Vuppula Sravan Sai. Signatories: Ganesh Nagu Doddi (CEO, Brainovision), Dr. A. Balaram (HOD, CSE), and Dr. K. Srinivas Rao (Principal).",
+    file: "/credentials/Zignasa_2024_Hackathon.pdf",
+    fileType: "pdf",
+  },
+  {
+    title: "Eenadu Talent Test — Winner (Anantharam)",
+    org: "Eenadu — Anantharam",
+    meta: 'Certificate of Achievement · "1st" Level',
+    date: "February 25, 2023",
+    description:
+      'Certificate of Achievement recognizing a Winner placement in the Talent Test conducted by Eenadu at Anantharam. Handwritten entry reads "1st" before "Level" (specific competition tier label is not stated on the certificate). Awarded to V. Sravan Sai. Signed by Managing Director.',
+    file: "/credentials/Eenadu_Talent_Test_2023-02-25.pdf",
+    fileType: "pdf",
+  },
+  {
+    title: "Eenadu Talent Test — Winner (Bhongir)",
+    org: "Eenadu — Bhongir",
+    meta: 'Certificate of Achievement · "II" Level',
+    date: "December 28, 2022",
+    description:
+      'Certificate of Achievement recognizing a Winner placement in the Talent Test conducted by Eenadu at Bhonagiri (Bhongir). Handwritten entry reads "II" before "Level" (specific competition tier label is not stated on the certificate). Awarded to V. Sravan Sai. Signed by Managing Director.',
+    file: "/credentials/Eenadu_Talent_Test_2022-12-28.pdf",
     fileType: "pdf",
   },
   {
@@ -178,6 +226,7 @@ const honors: Cred[] = [
     logo: "/credentials/impact-transparent.png",
     width: 219,
     height: 64,
+    date: "December 8, 2020",
     skills:
       "Master-level verbal communications, group leadership capabilities, and strategic venture delivery skills.",
     file: "/credentials/eps-impact.pdf",
@@ -188,9 +237,10 @@ const honors: Cred[] = [
 function CredentialRow({ c, onOpen }: { c: Cred; onOpen: () => void }) {
   return (
     <motion.button
+      type="button"
       {...fadeUp}
       onClick={onOpen}
-      className="group grid w-full grid-cols-[1fr_auto] items-start gap-4 md:gap-6 border-t border-hairline py-6 md:py-7 text-left last:border-b"
+      className="group grid w-full grid-cols-[1fr_auto] items-start gap-4 md:gap-6 border-t border-hairline py-6 md:py-7 text-left last:border-b cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-gold focus-visible:ring-offset-2"
     >
       <div className="min-w-0">
         <div className="font-display text-[17px] font-semibold tracking-[-0.01em] text-ink md:text-[20px]">
@@ -200,10 +250,11 @@ function CredentialRow({ c, onOpen }: { c: Cred; onOpen: () => void }) {
         <div className="mt-3 flex flex-wrap items-center gap-3 md:gap-4">
           {c.logo && (
             <div
-              className={`flex shrink-0 items-center justify-start ${c.org.includes("Vathsalya")
-                ? "h-16 w-16 md:h-20 md:w-20"
-                : "h-10 md:h-12 max-w-35 md:max-w-42.5"
-                }`}
+              className={`flex shrink-0 items-center justify-start ${
+                c.org.includes("Vathsalya")
+                  ? "h-16 w-16 md:h-20 md:w-20"
+                  : "h-10 md:h-12 max-w-35 md:max-w-42.5"
+              }`}
             >
               <img
                 src={c.logo}
@@ -218,7 +269,9 @@ function CredentialRow({ c, onOpen }: { c: Cred; onOpen: () => void }) {
           )}
 
           {!c.hideOrgInRow && (
-            <div className="text-[13.5px] md:text-[14px] leading-relaxed text-ink-secondary">{c.org}</div>
+            <div className="text-[13.5px] md:text-[14px] leading-relaxed text-ink-secondary">
+              {c.org}
+            </div>
           )}
         </div>
 
@@ -243,6 +296,15 @@ function CredentialRow({ c, onOpen }: { c: Cred; onOpen: () => void }) {
 }
 
 function CredentialModal({ c, onClose }: { c: Cred | null; onClose: () => void }) {
+  useEffect(() => {
+    if (!c) return;
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === "Escape") onClose();
+    };
+    window.addEventListener("keydown", onKeyDown);
+    return () => window.removeEventListener("keydown", onKeyDown);
+  }, [c, onClose]);
+
   return (
     <AnimatePresence>
       {c && (
@@ -250,6 +312,9 @@ function CredentialModal({ c, onClose }: { c: Cred | null; onClose: () => void }
           initial={{ opacity: 0 }}
           animate={{ opacity: 1 }}
           exit={{ opacity: 0 }}
+          role="dialog"
+          aria-modal="true"
+          aria-labelledby="credential-modal-title"
           className="fixed inset-0 z-50 grid place-items-center bg-black/55 px-3 py-6 backdrop-blur-md"
           onClick={onClose}
         >
@@ -262,8 +327,9 @@ function CredentialModal({ c, onClose }: { c: Cred | null; onClose: () => void }
             className="relative flex max-h-[92vh] w-full max-w-270 flex-col overflow-hidden rounded-2xl border border-white/30 bg-white/95 shadow-2xl md:flex-row"
           >
             <button
+              type="button"
               onClick={onClose}
-              className="absolute right-3 top-3 z-10 grid h-9 w-9 place-items-center rounded-full bg-white/70 text-ink-secondary backdrop-blur transition-colors hover:bg-white hover:text-ink"
+              className="absolute right-3 top-3 z-10 grid h-9 w-9 place-items-center rounded-full bg-white/70 text-ink-secondary backdrop-blur transition-colors hover:bg-white hover:text-ink cursor-pointer"
               aria-label="Close"
             >
               <Close />
@@ -272,7 +338,10 @@ function CredentialModal({ c, onClose }: { c: Cred | null; onClose: () => void }
             {/* Metadata panel */}
             <div className="flex w-full flex-col gap-3 overflow-y-auto p-6 md:w-95 md:shrink-0 md:border-r md:border-white/40 md:p-7">
               <div className="mono-label">System Live · Verified Credential</div>
-              <h3 className="font-display text-[20px] font-bold tracking-[-0.02em] text-ink md:text-[24px]">
+              <h3
+                id="credential-modal-title"
+                className="font-display text-[20px] font-bold tracking-[-0.02em] text-ink md:text-[24px]"
+              >
                 {c.title}
               </h3>
               <div className="flex items-center gap-3">
@@ -280,10 +349,9 @@ function CredentialModal({ c, onClose }: { c: Cred | null; onClose: () => void }
                   <img
                     src={c.logo}
                     alt={`${c.org} logo`}
-                    className={`shrink-0 object-contain ${c.org.includes("Vathsalya")
-                      ? "h-12 max-w-30"
-                      : "h-8 max-w-27.5"
-                      }`}
+                    className={`shrink-0 object-contain ${
+                      c.org.includes("Vathsalya") ? "h-12 max-w-30" : "h-8 max-w-27.5"
+                    }`}
                   />
                 )}
                 <div className="text-[14px] text-ink-secondary">{c.org}</div>
@@ -298,10 +366,14 @@ function CredentialModal({ c, onClose }: { c: Cred | null; onClose: () => void }
                   </span>
                 )}
               </div>
-              {c.skills && (
+              {(c.skills || c.description) && (
                 <div className="mt-3 rounded-xl border border-white/50 bg-white/50 p-4">
-                  <div className="mono-label mb-1.5">Verified Skill Matrix</div>
-                  <p className="text-[13.5px] leading-[1.65] text-ink-secondary">{c.skills}</p>
+                  <div className="mono-label mb-1.5">
+                    {c.description ? "Certificate Summary" : "Verified Skill Matrix"}
+                  </div>
+                  <p className="text-[13.5px] leading-[1.65] text-ink-secondary">
+                    {c.description ?? c.skills}
+                  </p>
                 </div>
               )}
               <div className="mt-auto flex flex-wrap gap-2 pt-3">
@@ -407,7 +479,9 @@ function Credentials() {
         ))}
       </div>
 
-      <div className="mono-label mb-4 mt-16">Major Honors & Leadership Accolades</div>
+      <div className="mono-label mb-4 mt-16">
+        Major Honors &amp; Leadership Accolades (Achievements)
+      </div>
       <div>
         {honors.map((c) => (
           <CredentialRow key={c.title} c={c} onOpen={() => setActive(c)} />
