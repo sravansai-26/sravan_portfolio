@@ -13,6 +13,8 @@ type Cred = {
   logo?: string;
   width?: number;
   height?: number;
+  logoClass?: string;
+  modalLogoClass?: string;
   date?: string;
   gpa?: string;
   skills?: string;
@@ -23,6 +25,7 @@ type Cred = {
   file?: string;
   fileType?: "pdf" | "image";
   hideOrgInRow?: boolean;
+  items?: Cred[];
 };
 
 const academic: Cred[] = [
@@ -164,9 +167,11 @@ const honors: Cred[] = [
   {
     title: "Zignasa 2K25 — Vibe Coding Domain",
     org: "Department of CSE, MLR Institute of Technology (MLRIT), Hyderabad",
-    logo: "/projects/btechlogo.png",
-    width: 397,
-    height: 127,
+    logo: "/credentials/zignasa-2025-logo-clean.png",
+    width: 720,
+    height: 393,
+    logoClass: "h-14 sm:h-15 md:h-16 max-w-36 md:max-w-44",
+    modalLogoClass: "h-12 max-w-32",
     meta: "Certificate of Participation",
     date: "November 28–29, 2025",
     description:
@@ -190,9 +195,11 @@ const honors: Cred[] = [
   {
     title: "Zignasa 2K24 National Hackathon — MERN Full Stack",
     org: "Department of CSE, MLRIT (in association with Brainovision Solutions India Pvt. Ltd.)",
-    logo: "/projects/btechlogo.png",
-    width: 397,
-    height: 127,
+    logo: "/credentials/zignasa-2024-logo-clean.png",
+    width: 676,
+    height: 349,
+    logoClass: "h-14 sm:h-15 md:h-16 max-w-36 md:max-w-44",
+    modalLogoClass: "h-12 max-w-32",
     meta: "Certificate of Participation · Team ALPHA STARZ",
     date: "December 5–6, 2024",
     description:
@@ -201,24 +208,45 @@ const honors: Cred[] = [
     fileType: "pdf",
   },
   {
-    title: "Eenadu Talent Test — Winner (Anantharam)",
-    org: "Eenadu — Anantharam",
-    meta: 'Certificate of Achievement · "1st" Level',
-    date: "February 25, 2023",
-    description:
-      'Certificate of Achievement recognizing a Winner placement in the Talent Test conducted by Eenadu at Anantharam. Handwritten entry reads "1st" before "Level" (specific competition tier label is not stated on the certificate). Awarded to V. Sravan Sai. Signed by Managing Director.',
-    file: "/credentials/Eenadu_Talent_Test_2023-02-25.pdf",
-    fileType: "pdf",
-  },
-  {
-    title: "Eenadu Talent Test — Winner (Bhongir)",
-    org: "Eenadu — Bhongir",
-    meta: 'Certificate of Achievement · "II" Level',
-    date: "December 28, 2022",
-    description:
-      'Certificate of Achievement recognizing a Winner placement in the Talent Test conducted by Eenadu at Bhonagiri (Bhongir). Handwritten entry reads "II" before "Level" (specific competition tier label is not stated on the certificate). Awarded to V. Sravan Sai. Signed by Managing Director.',
-    file: "/credentials/Eenadu_Talent_Test_2022-12-28.pdf",
-    fileType: "pdf",
+    title: "Eenadu Talent Test — Achievements",
+    org: "Eenadu",
+    logo: "/credentials/eenadu-logo-clean.png",
+    width: 640,
+    height: 186,
+    logoClass: "h-9 sm:h-10 md:h-11 max-w-40 md:max-w-48",
+    modalLogoClass: "h-8 max-w-32",
+    date: "December 2022 – February 2023",
+    meta: "2 Certificates of Achievement",
+    items: [
+      {
+        title: "Winner — Anantharam",
+        org: "Eenadu — Anantharam",
+        logo: "/credentials/eenadu-logo-clean.png",
+        width: 640,
+        height: 186,
+        modalLogoClass: "h-8 max-w-32",
+        meta: 'Certificate of Achievement · "1st" Level',
+        date: "February 25, 2023",
+        description:
+          'Certificate of Achievement recognizing a Winner placement in the Talent Test conducted by Eenadu at Anantharam. Handwritten entry reads "1st" before "Level" (specific competition tier label is not stated on the certificate). Awarded to V. Sravan Sai. Signed by Managing Director.',
+        file: "/credentials/Eenadu_Talent_Test_2023-02-25.pdf",
+        fileType: "pdf",
+      },
+      {
+        title: "Winner — Bhongir",
+        org: "Eenadu — Bhongir",
+        logo: "/credentials/eenadu-logo-clean.png",
+        width: 640,
+        height: 186,
+        modalLogoClass: "h-8 max-w-32",
+        meta: 'Certificate of Achievement · "II" Level',
+        date: "December 28, 2022",
+        description:
+          'Certificate of Achievement recognizing a Winner placement in the Talent Test conducted by Eenadu at Bhonagiri (Bhongir). Handwritten entry reads "II" before "Level" (specific competition tier label is not stated on the certificate). Awarded to V. Sravan Sai. Signed by Managing Director.',
+        file: "/credentials/Eenadu_Talent_Test_2022-12-28.pdf",
+        fileType: "pdf",
+      },
+    ],
   },
   {
     title: "Executive Public Speaking Leadership Certification",
@@ -234,12 +262,86 @@ const honors: Cred[] = [
   },
 ];
 
-function CredentialRow({ c, onOpen }: { c: Cred; onOpen: () => void }) {
+function CredentialRow({ c, onOpen }: { c: Cred; onOpen: (cred: Cred) => void }) {
+  const logoSizeClass =
+    c.logoClass ??
+    (c.org.includes("Vathsalya")
+      ? "h-16 w-16 md:h-20 md:w-20"
+      : "h-10 md:h-12 max-w-35 md:max-w-42.5");
+
+  if (c.items && c.items.length > 0) {
+    return (
+      <motion.div
+        {...fadeUp}
+        className="w-full border-t border-hairline py-6 md:py-7 text-left last:border-b"
+      >
+        <div className="min-w-0">
+          <div className="font-display text-[17px] font-semibold tracking-[-0.01em] text-ink md:text-[20px]">
+            {c.title}
+          </div>
+
+          <div className="mt-3 flex flex-wrap items-center gap-3 md:gap-4">
+            {c.logo && (
+              <div className={`flex shrink-0 items-center justify-start ${logoSizeClass}`}>
+                <img
+                  src={c.logo}
+                  alt={`${c.org} logo`}
+                  className="max-h-full max-w-full object-contain"
+                  loading="lazy"
+                  decoding="async"
+                  width={c.width}
+                  height={c.height}
+                />
+              </div>
+            )}
+
+            {!c.hideOrgInRow && (
+              <div className="text-[13.5px] md:text-[14px] leading-relaxed text-ink-secondary">
+                {c.org}
+              </div>
+            )}
+          </div>
+
+          <div className="mt-3 flex flex-wrap items-center gap-x-4 gap-y-1 font-mono text-[11px] uppercase tracking-wider text-ink-muted">
+            {c.date && <span>{c.date}</span>}
+            {c.meta && <span>{c.meta}</span>}
+          </div>
+
+          <div className="mt-4 grid grid-cols-1 gap-3 sm:grid-cols-2">
+            {c.items.map((item) => (
+              <button
+                key={item.title}
+                type="button"
+                onClick={() => onOpen(item)}
+                className="group/item flex items-start justify-between gap-3 rounded-xl border border-hairline bg-white/45 px-4 py-3.5 text-left transition-colors hover:border-gold/40 hover:bg-white/75 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-gold focus-visible:ring-offset-2"
+              >
+                <div className="min-w-0">
+                  <div className="font-display text-[15px] font-semibold tracking-[-0.01em] text-ink md:text-[16px]">
+                    {item.title}
+                  </div>
+                  <div className="mt-1.5 flex flex-wrap items-center gap-x-3 gap-y-1 font-mono text-[10.5px] uppercase tracking-wider text-ink-muted">
+                    {item.date && <span>{item.date}</span>}
+                    {item.meta && <span>{item.meta}</span>}
+                  </div>
+                </div>
+                <ArrowRight
+                  width={15}
+                  height={15}
+                  className="mt-1 shrink-0 text-ink-muted transition-transform group-hover/item:translate-x-1"
+                />
+              </button>
+            ))}
+          </div>
+        </div>
+      </motion.div>
+    );
+  }
+
   return (
     <motion.button
       type="button"
       {...fadeUp}
-      onClick={onOpen}
+      onClick={() => onOpen(c)}
       className="group grid w-full grid-cols-[1fr_auto] items-start gap-4 md:gap-6 border-t border-hairline py-6 md:py-7 text-left last:border-b cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-gold focus-visible:ring-offset-2"
     >
       <div className="min-w-0">
@@ -249,13 +351,7 @@ function CredentialRow({ c, onOpen }: { c: Cred; onOpen: () => void }) {
 
         <div className="mt-3 flex flex-wrap items-center gap-3 md:gap-4">
           {c.logo && (
-            <div
-              className={`flex shrink-0 items-center justify-start ${
-                c.org.includes("Vathsalya")
-                  ? "h-16 w-16 md:h-20 md:w-20"
-                  : "h-10 md:h-12 max-w-35 md:max-w-42.5"
-              }`}
-            >
+            <div className={`flex shrink-0 items-center justify-start ${logoSizeClass}`}>
               <img
                 src={c.logo}
                 alt={`${c.org} logo`}
@@ -350,7 +446,8 @@ function CredentialModal({ c, onClose }: { c: Cred | null; onClose: () => void }
                     src={c.logo}
                     alt={`${c.org} logo`}
                     className={`shrink-0 object-contain ${
-                      c.org.includes("Vathsalya") ? "h-12 max-w-30" : "h-8 max-w-27.5"
+                      c.modalLogoClass ??
+                      (c.org.includes("Vathsalya") ? "h-12 max-w-30" : "h-8 max-w-27.5")
                     }`}
                   />
                 )}
@@ -468,14 +565,14 @@ function Credentials() {
       <div className="mono-label mb-4">Academic Milestones</div>
       <div>
         {academic.map((c) => (
-          <CredentialRow key={c.title} c={c} onOpen={() => setActive(c)} />
+          <CredentialRow key={c.title} c={c} onOpen={setActive} />
         ))}
       </div>
 
       <div className="mono-label mb-4 mt-16">Professional Enterprise Certifications</div>
       <div>
         {certs.map((c) => (
-          <CredentialRow key={c.title} c={c} onOpen={() => setActive(c)} />
+          <CredentialRow key={c.title} c={c} onOpen={setActive} />
         ))}
       </div>
 
@@ -484,7 +581,7 @@ function Credentials() {
       </div>
       <div>
         {honors.map((c) => (
-          <CredentialRow key={c.title} c={c} onOpen={() => setActive(c)} />
+          <CredentialRow key={c.title} c={c} onOpen={setActive} />
         ))}
       </div>
 
