@@ -5,6 +5,7 @@ import Portfolio from "@/components/portfolio/Portfolio";
 import { LoadingSplash } from "@/components/portfolio/LoadingSplash";
 import { Nav } from "@/components/portfolio/Nav";
 import { ResumeModal } from "@/components/portfolio/ResumeModal";
+import sravanImg from "@/assets/sravan-cutout.webp";
 
 export const Route = createFileRoute("/")({
   head: () => ({
@@ -83,7 +84,7 @@ export const Route = createFileRoute("/")({
               name: "Sravan Sai Vuppula",
               alternateName: "Vuppula Sravan Sai",
               url: "https://buildwithsravan.dev",
-              image: "https://buildwithsravan.dev/assets/sravan-cutout.webp",
+              image: `https://buildwithsravan.dev${sravanImg}`,
               jobTitle: "Full-Stack Software Engineer & Founder",
               worksFor: {
                 "@type": "Organization",

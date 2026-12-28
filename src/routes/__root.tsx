@@ -115,7 +115,7 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
       },
       {
         property: "og:image",
-        content: "https://buildwithsravan.dev/og-image.png",
+        content: "https://buildwithsravan.dev/og-image-v3.png",
       },
       {
         property: "og:image:width",
@@ -148,15 +148,10 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
       },
       {
         name: "twitter:image",
-        content: "https://buildwithsravan.dev/og-image.png",
+        content: "https://buildwithsravan.dev/og-image-v3.png",
       },
     ],
     links: [
-      {
-        rel: "preload",
-        as: "style",
-        href: appCss,
-      },
       {
         rel: "stylesheet",
         href: appCss,
