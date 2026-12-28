@@ -216,7 +216,7 @@ const honors: Cred[] = [
   },
   {
     title: "Eenadu Talent Test — Achievements",
-    org: "Eenadu",
+    org: "Eenadu · VIST, Anantharam - Bhongir",
     logo: "/credentials/eenadu-logo-clean.png",
     width: 640,
     height: 186,
@@ -226,8 +226,8 @@ const honors: Cred[] = [
     meta: "2 Certificates of Achievement",
     items: [
       {
-        title: "Winner — Anantharam",
-        org: "Eenadu — Anantharam",
+        title: "Scored 1st — Winner",
+        org: "Eenadu · VIST, Anantharam - Bhongir",
         logo: "/credentials/eenadu-logo-clean.png",
         width: 640,
         height: 186,
@@ -235,13 +235,13 @@ const honors: Cred[] = [
         meta: "Certificate of Achievement · Scored 1st",
         date: "February 25, 2023",
         description:
-          "Certificate of Achievement for securing 1st place in the Talent Test (general knowledge competition) conducted by Eenadu at Anantharam. Awarded to V. Sravan Sai. Signed by Managing Director.",
+          "Certificate of Achievement for securing 1st place in the Talent Test (general knowledge competition) conducted by Eenadu at VIST, Anantharam - Bhongir. Awarded to V. Sravan Sai. Signed by Managing Director.",
         file: "/credentials/Eenadu_Talent_Test_2023-02-25.pdf",
         fileType: "pdf",
       },
       {
-        title: "Winner — Bhongir",
-        org: "Eenadu — Bhongir",
+        title: "Scored 2nd — Winner",
+        org: "Eenadu · VIST, Anantharam - Bhongir",
         logo: "/credentials/eenadu-logo-clean.png",
         width: 640,
         height: 186,
@@ -249,7 +249,7 @@ const honors: Cred[] = [
         meta: "Certificate of Achievement · Scored 2nd",
         date: "December 28, 2022",
         description:
-          "Certificate of Achievement for securing 2nd place in the Talent Test (general knowledge competition) conducted by Eenadu at Bhongir. Awarded to V. Sravan Sai. Signed by Managing Director.",
+          "Certificate of Achievement for securing 2nd place in the Talent Test (general knowledge competition) conducted by Eenadu at VIST, Anantharam - Bhongir. Awarded to V. Sravan Sai. Signed by Managing Director.",
         file: "/credentials/Eenadu_Talent_Test_2022-12-28.pdf",
         fileType: "pdf",
       },
@@ -271,19 +271,38 @@ const honors: Cred[] = [
 
 function jumpToProject(href: string, onAfter?: () => void) {
   if (typeof window === "undefined") return;
-  onAfter?.();
-  if (window.location.hash !== href) {
-    window.location.hash = href;
-  } else {
-    window.dispatchEvent(new HashChangeEvent("hashchange"));
-  }
   const id = href.replace(/^#/, "");
-  const target = document.getElementById(id);
-  if (target) {
-    window.requestAnimationFrame(() => {
-      target.scrollIntoView({ behavior: "smooth", block: "start" });
-    });
-  }
+  const headerOffset = 104;
+
+  // Close modal (if open) before scrolling so nothing intercepts or shifts the viewport
+  onAfter?.();
+
+  // Update URL hash without triggering the browser's competing native instant jump
+  window.history.replaceState(null, "", `#${id}`);
+
+  // Expand and highlight the target project row immediately via custom event
+  window.dispatchEvent(new CustomEvent("portfolio:open-project", { detail: { id } }));
+
+  const scrollToTarget = (behavior: ScrollBehavior) => {
+    const target = document.getElementById(id);
+    if (!target) return;
+    const top = Math.max(0, target.getBoundingClientRect().top + window.scrollY - headerOffset);
+    window.scrollTo({ top, behavior });
+  };
+
+  // Scroll immediately on the first click, then gently re-align once layout settles
+  // if expanding the project row shifted heights slightly
+  window.requestAnimationFrame(() => {
+    scrollToTarget("smooth");
+  });
+  window.setTimeout(() => {
+    const target = document.getElementById(id);
+    if (!target) return;
+    const delta = Math.abs(target.getBoundingClientRect().top - headerOffset);
+    if (delta > 36) {
+      scrollToTarget("smooth");
+    }
+  }, 420);
 }
 
 function ProjectOriginBadge({
@@ -297,7 +316,7 @@ function ProjectOriginBadge({
 }) {
   if (!href) {
     return (
-      <span className="rounded border border-hairline bg-white/50 px-2 py-0.5 text-gold">
+      <span className="rounded border border-hairline bg-white/50 px-2.5 py-1 text-gold">
         {label}
       </span>
     );
@@ -310,7 +329,7 @@ function ProjectOriginBadge({
         e.stopPropagation();
         jumpToProject(href, onNavigate);
       }}
-      className="inline-flex items-center gap-1 rounded border border-hairline bg-white/50 px-2 py-0.5 text-gold transition-colors hover:border-gold/50 hover:bg-white hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-gold focus-visible:ring-offset-1"
+      className="inline-flex touch-manipulation items-center gap-1 rounded border border-hairline bg-white/50 px-2.5 py-1 text-gold transition-colors hover:border-gold/50 hover:bg-white hover:underline active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-gold focus-visible:ring-offset-1 cursor-pointer"
     >
       {label}
       <ExternalLink width={10} height={10} />
@@ -366,7 +385,7 @@ function CredentialRow({ c, onOpen }: { c: Cred; onOpen: (cred: Cred) => void })
           <div className="mt-4 grid grid-cols-1 gap-3 sm:grid-cols-2">
             {c.items.map((item) => (
               <button
-                key={item.title}
+                key={item.file ?? `${item.title}-${item.date}`}
                 type="button"
                 onClick={() => onOpen(item)}
                 className="group/item flex items-start justify-between gap-3 rounded-xl border border-hairline bg-white/45 px-4 py-3.5 text-left transition-colors hover:border-gold/40 hover:bg-white/75 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-gold focus-visible:ring-offset-2"

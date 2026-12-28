@@ -160,16 +160,39 @@ const projects: Project[] = [
 
 function ProjectRow({ p, idx }: { p: Project; idx: number }) {
   const [open, setOpen] = useState(false);
+  const [highlighted, setHighlighted] = useState(false);
 
   useEffect(() => {
+    let timer: number | undefined;
+
+    const activate = () => {
+      setOpen(true);
+      setHighlighted(true);
+      if (timer) window.clearTimeout(timer);
+      timer = window.setTimeout(() => setHighlighted(false), 1800);
+    };
+
     const syncFromHash = () => {
       if (window.location.hash === `#${p.id}`) {
-        setOpen(true);
+        activate();
       }
     };
+
+    const onOpenProject = (e: Event) => {
+      const custom = e as CustomEvent<{ id?: string }>;
+      if (custom.detail?.id === p.id) {
+        activate();
+      }
+    };
+
     syncFromHash();
     window.addEventListener("hashchange", syncFromHash);
-    return () => window.removeEventListener("hashchange", syncFromHash);
+    window.addEventListener("portfolio:open-project", onOpenProject);
+    return () => {
+      window.removeEventListener("hashchange", syncFromHash);
+      window.removeEventListener("portfolio:open-project", onOpenProject);
+      if (timer) window.clearTimeout(timer);
+    };
   }, [p.id]);
 
   return (
@@ -177,7 +200,9 @@ function ProjectRow({ p, idx }: { p: Project; idx: number }) {
       id={p.id}
       {...fadeUp}
       transition={{ ...fadeUp.transition, delay: idx * 0.03 }}
-      className="scroll-mt-28 border-t border-hairline last:border-b"
+      className={`scroll-mt-28 border-t border-hairline last:border-b transition-colors duration-500 ${
+        highlighted ? "bg-white/55 ring-1 ring-inset ring-gold/30 rounded-sm" : ""
+      }`}
     >
       <button
         onClick={() => startTransition(() => setOpen((o) => !o))}
