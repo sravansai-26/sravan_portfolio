@@ -1,4 +1,4 @@
-import { useState, startTransition } from "react";
+import { useEffect, useState, startTransition } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 
 import Container from "../common/Container";
@@ -8,6 +8,7 @@ import { fadeUp } from "../common/animations";
 import { ArrowRight, ExternalLink, WebIcon, GitHubIcon, GatewayIcon, DesignIcon } from "../Icons";
 
 type Project = {
+  id: string;
   num: string;
   name: string;
   classification: string;
@@ -20,6 +21,7 @@ type Project = {
 
 const projects: Project[] = [
   {
+    id: "project-resolveit",
     num: "01",
     name: "Resolveit",
     classification: "Civic Tech · Startup Core Platform (LYFSpot Ecosystem)",
@@ -42,6 +44,7 @@ const projects: Project[] = [
     ],
   },
   {
+    id: "project-loadmate",
     num: "02",
     name: "Smart LoadMate",
     classification: "Academic Innovation · Minor Project Board (MLRIT)",
@@ -64,6 +67,7 @@ const projects: Project[] = [
     ],
   },
   {
+    id: "project-shotweave",
     num: "03",
     name: "Shotweave",
     classification: "National Level Cinema Hackathon Feature",
@@ -85,6 +89,7 @@ const projects: Project[] = [
     ],
   },
   {
+    id: "project-dreamlaunch",
     num: "04",
     name: "DreamLaunch",
     classification: "Media Distribution Systems (LYFSpot Ecosystem)",
@@ -101,6 +106,7 @@ const projects: Project[] = [
     ],
   },
   {
+    id: "project-vaultbank",
     num: "05",
     name: "VaultBank",
     classification: "Enterprise Simulation · Infosys Virtual Internship Program",
@@ -117,6 +123,7 @@ const projects: Project[] = [
     ],
   },
   {
+    id: "project-deploybridge",
     num: "06",
     name: "DeployBridge",
     classification: "National Level Technical Hackathon · Zignasa Platform Entry",
@@ -133,6 +140,7 @@ const projects: Project[] = [
     ],
   },
   {
+    id: "project-sri-wedding",
     num: "07",
     name: "Sri-Wedding",
     classification: "High-Fidelity Professional UI/UX Contract Design",
@@ -152,11 +160,24 @@ const projects: Project[] = [
 
 function ProjectRow({ p, idx }: { p: Project; idx: number }) {
   const [open, setOpen] = useState(false);
+
+  useEffect(() => {
+    const syncFromHash = () => {
+      if (window.location.hash === `#${p.id}`) {
+        setOpen(true);
+      }
+    };
+    syncFromHash();
+    window.addEventListener("hashchange", syncFromHash);
+    return () => window.removeEventListener("hashchange", syncFromHash);
+  }, [p.id]);
+
   return (
     <motion.div
+      id={p.id}
       {...fadeUp}
       transition={{ ...fadeUp.transition, delay: idx * 0.03 }}
-      className="border-t border-hairline last:border-b"
+      className="scroll-mt-28 border-t border-hairline last:border-b"
     >
       <button
         onClick={() => startTransition(() => setOpen((o) => !o))}

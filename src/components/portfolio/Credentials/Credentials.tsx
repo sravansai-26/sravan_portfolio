@@ -22,6 +22,7 @@ type Cred = {
   href?: string;
   meta?: string;
   projectOrigin?: string;
+  projectHref?: string;
   file?: string;
   fileType?: "pdf" | "image";
   hideOrgInRow?: boolean;
@@ -103,6 +104,7 @@ const certs: Cred[] = [
     date: "Verified June 2026",
     skills: "Enterprise Java Solutions, Spring Boot Integration, React Client-Side Interfacing.",
     projectOrigin: "VaultBank project origin",
+    projectHref: "#project-vaultbank",
     file: "/credentials/infosys.pdf",
     fileType: "pdf",
   },
@@ -176,6 +178,8 @@ const honors: Cred[] = [
     date: "November 28–29, 2025",
     description:
       "Certificate of Participation recognizing active participation in the Vibe Coding domain at Zignasa 2K25, organised by the Department of Computer Science and Engineering, MLR Institute of Technology, Hyderabad. Awarded to Vuppula Sravan Sai. Signatories: Dr. Ajmeera Kiran (HOD CSE, MLRIT) and Dr. K Srinivas Rao (Principal, MLRIT).",
+    projectOrigin: "DeployBridge project origin",
+    projectHref: "#project-deploybridge",
     file: "/credentials/Zignasa_2025_Vibe_Coding.pdf",
     fileType: "pdf",
   },
@@ -189,6 +193,7 @@ const honors: Cred[] = [
     skills:
       "Pitch-presented and modeled Shotweave, leading multi-disciplinary software squads under strict hackathon timeline constraints.",
     projectOrigin: "Shotweave project origin",
+    projectHref: "#project-shotweave",
     file: "/credentials/cinehack.pdf",
     fileType: "pdf",
   },
@@ -204,6 +209,8 @@ const honors: Cred[] = [
     date: "December 5–6, 2024",
     description:
       "Certificate of Participation as part of Team ALPHA STARZ on the MERN Full Stack track at the Zignasa 2K24 National Hackathon, organized by the Department of Computer Science & Engineering, MLRIT, in association with Brainovision Solutions India Pvt. Ltd. Awarded to Vuppula Sravan Sai. Signatories: Ganesh Nagu Doddi (CEO, Brainovision), Dr. A. Balaram (HOD, CSE), and Dr. K. Srinivas Rao (Principal).",
+    projectOrigin: "Resolveit project origin",
+    projectHref: "#project-resolveit",
     file: "/credentials/Zignasa_2024_Hackathon.pdf",
     fileType: "pdf",
   },
@@ -225,10 +232,10 @@ const honors: Cred[] = [
         width: 640,
         height: 186,
         modalLogoClass: "h-8 max-w-32",
-        meta: 'Certificate of Achievement · "1st" Level',
+        meta: "Certificate of Achievement · Scored 1st",
         date: "February 25, 2023",
         description:
-          'Certificate of Achievement recognizing a Winner placement in the Talent Test conducted by Eenadu at Anantharam. Handwritten entry reads "1st" before "Level" (specific competition tier label is not stated on the certificate). Awarded to V. Sravan Sai. Signed by Managing Director.',
+          "Certificate of Achievement for securing 1st place in the Talent Test (general knowledge competition) conducted by Eenadu at Anantharam. Awarded to V. Sravan Sai. Signed by Managing Director.",
         file: "/credentials/Eenadu_Talent_Test_2023-02-25.pdf",
         fileType: "pdf",
       },
@@ -239,10 +246,10 @@ const honors: Cred[] = [
         width: 640,
         height: 186,
         modalLogoClass: "h-8 max-w-32",
-        meta: 'Certificate of Achievement · "II" Level',
+        meta: "Certificate of Achievement · Scored 2nd",
         date: "December 28, 2022",
         description:
-          'Certificate of Achievement recognizing a Winner placement in the Talent Test conducted by Eenadu at Bhonagiri (Bhongir). Handwritten entry reads "II" before "Level" (specific competition tier label is not stated on the certificate). Awarded to V. Sravan Sai. Signed by Managing Director.',
+          "Certificate of Achievement for securing 2nd place in the Talent Test (general knowledge competition) conducted by Eenadu at Bhongir. Awarded to V. Sravan Sai. Signed by Managing Director.",
         file: "/credentials/Eenadu_Talent_Test_2022-12-28.pdf",
         fileType: "pdf",
       },
@@ -261,6 +268,55 @@ const honors: Cred[] = [
     fileType: "pdf",
   },
 ];
+
+function jumpToProject(href: string, onAfter?: () => void) {
+  if (typeof window === "undefined") return;
+  onAfter?.();
+  if (window.location.hash !== href) {
+    window.location.hash = href;
+  } else {
+    window.dispatchEvent(new HashChangeEvent("hashchange"));
+  }
+  const id = href.replace(/^#/, "");
+  const target = document.getElementById(id);
+  if (target) {
+    window.requestAnimationFrame(() => {
+      target.scrollIntoView({ behavior: "smooth", block: "start" });
+    });
+  }
+}
+
+function ProjectOriginBadge({
+  label,
+  href,
+  onNavigate,
+}: {
+  label: string;
+  href?: string;
+  onNavigate?: () => void;
+}) {
+  if (!href) {
+    return (
+      <span className="rounded border border-hairline bg-white/50 px-2 py-0.5 text-gold">
+        {label}
+      </span>
+    );
+  }
+  return (
+    <a
+      href={href}
+      onClick={(e) => {
+        e.preventDefault();
+        e.stopPropagation();
+        jumpToProject(href, onNavigate);
+      }}
+      className="inline-flex items-center gap-1 rounded border border-hairline bg-white/50 px-2 py-0.5 text-gold transition-colors hover:border-gold/50 hover:bg-white hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-gold focus-visible:ring-offset-1"
+    >
+      {label}
+      <ExternalLink width={10} height={10} />
+    </a>
+  );
+}
 
 function CredentialRow({ c, onOpen }: { c: Cred; onOpen: (cred: Cred) => void }) {
   const logoSizeClass =
@@ -338,56 +394,56 @@ function CredentialRow({ c, onOpen }: { c: Cred; onOpen: (cred: Cred) => void })
   }
 
   return (
-    <motion.button
-      type="button"
+    <motion.div
       {...fadeUp}
-      onClick={() => onOpen(c)}
-      className="group grid w-full grid-cols-[1fr_auto] items-start gap-4 md:gap-6 border-t border-hairline py-6 md:py-7 text-left last:border-b cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-gold focus-visible:ring-offset-2"
+      className="w-full border-t border-hairline py-6 md:py-7 text-left last:border-b"
     >
-      <div className="min-w-0">
-        <div className="font-display text-[17px] font-semibold tracking-[-0.01em] text-ink md:text-[20px]">
-          {c.title}
-        </div>
+      <button
+        type="button"
+        onClick={() => onOpen(c)}
+        className="group grid w-full grid-cols-[1fr_auto] items-start gap-4 md:gap-6 text-left cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-gold focus-visible:ring-offset-2"
+      >
+        <div className="min-w-0">
+          <div className="font-display text-[17px] font-semibold tracking-[-0.01em] text-ink md:text-[20px]">
+            {c.title}
+          </div>
 
-        <div className="mt-3 flex flex-wrap items-center gap-3 md:gap-4">
-          {c.logo && (
-            <div className={`flex shrink-0 items-center justify-start ${logoSizeClass}`}>
-              <img
-                src={c.logo}
-                alt={`${c.org} logo`}
-                className="max-h-full max-w-full object-contain"
-                loading="lazy"
-                decoding="async"
-                width={c.width}
-                height={c.height}
-              />
-            </div>
-          )}
+          <div className="mt-3 flex flex-wrap items-center gap-3 md:gap-4">
+            {c.logo && (
+              <div className={`flex shrink-0 items-center justify-start ${logoSizeClass}`}>
+                <img
+                  src={c.logo}
+                  alt={`${c.org} logo`}
+                  className="max-h-full max-w-full object-contain"
+                  loading="lazy"
+                  decoding="async"
+                  width={c.width}
+                  height={c.height}
+                />
+              </div>
+            )}
 
-          {!c.hideOrgInRow && (
-            <div className="text-[13.5px] md:text-[14px] leading-relaxed text-ink-secondary">
-              {c.org}
-            </div>
-          )}
+            {!c.hideOrgInRow && (
+              <div className="text-[13.5px] md:text-[14px] leading-relaxed text-ink-secondary">
+                {c.org}
+              </div>
+            )}
+          </div>
         </div>
+        <ArrowRight
+          width={16}
+          height={16}
+          className="mt-2 text-ink-muted transition-transform group-hover:translate-x-1"
+        />
+      </button>
 
-        <div className="mt-3 flex flex-wrap items-center gap-x-4 gap-y-1 font-mono text-[11px] uppercase tracking-wider text-ink-muted">
-          {c.date && <span>{c.date}</span>}
-          {c.gpa && <span>{c.gpa}</span>}
-          {c.meta && <span>{c.meta}</span>}
-          {c.projectOrigin && (
-            <span className="rounded border border-hairline bg-white/50 px-2 py-0.5 text-gold">
-              {c.projectOrigin}
-            </span>
-          )}
-        </div>
+      <div className="mt-3 flex flex-wrap items-center gap-x-4 gap-y-1.5 font-mono text-[11px] uppercase tracking-wider text-ink-muted">
+        {c.date && <span>{c.date}</span>}
+        {c.gpa && <span>{c.gpa}</span>}
+        {c.meta && <span>{c.meta}</span>}
+        {c.projectOrigin && <ProjectOriginBadge label={c.projectOrigin} href={c.projectHref} />}
       </div>
-      <ArrowRight
-        width={16}
-        height={16}
-        className="mt-2 text-ink-muted transition-transform group-hover:translate-x-1"
-      />
-    </motion.button>
+    </motion.div>
   );
 }
 
@@ -458,9 +514,11 @@ function CredentialModal({ c, onClose }: { c: Cred | null; onClose: () => void }
                 {c.meta && <span className="flex items-center">{c.meta}</span>}
                 {c.gpa && <span className="flex items-center">{c.gpa}</span>}
                 {c.projectOrigin && (
-                  <span className="rounded border border-hairline bg-white/50 px-2 py-0.5 text-gold">
-                    {c.projectOrigin}
-                  </span>
+                  <ProjectOriginBadge
+                    label={c.projectOrigin}
+                    href={c.projectHref}
+                    onNavigate={onClose}
+                  />
                 )}
               </div>
               {(c.skills || c.description) && (
